@@ -76,7 +76,10 @@ body {
 .timeline p { margin: 3px 0 0; color: #dde4ff; line-height: 1.65; }
 .summary { line-height: 1.75; color: #e8ecff; }
 footer { padding: 0 clamp(16px, 3vw, 36px) 22px; color: var(--muted); font-size: 13px; }
-.leaflet-container { font: inherit; }
+.maplibregl-map { font: inherit; }
+.maplibregl-popup-content { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+.maplibregl-popup-tip { border-top-color: var(--panel) !important; }
+.city-pin { cursor: pointer; }
 .city-pin {
   width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
   border: 3px solid #fff3cf; box-shadow: 0 0 0 6px rgba(244,201,93,.25), 0 6px 18px rgba(0,0,0,.5);

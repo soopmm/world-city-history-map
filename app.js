@@ -13,14 +13,18 @@
 
   stats.textContent = cities.length + " 座城市";
 
-  const map = L.map("map", { worldCopyJump: true, minZoom: 2 }).setView([22, 10], 2);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-    subdomains: "abcd",
-    maxZoom: 18
-  }).addTo(map);
+  // OpenFreeMap 矢量底图：免费、免 API Key。样式可换 liberty / bright / positron / dark。
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://tiles.openfreemap.org/styles/dark",
+    center: [10, 22],
+    zoom: 1.6,
+    minZoom: 1.2,
+    attributionControl: { compact: true }
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  map.addControl(new maplibregl.FullscreenControl(), "bottom-right");
 
-  const pin = L.divIcon({ className: "", html: '<div class="city-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
   const markers = new Map();
 
   function esc(s) {
@@ -56,7 +60,7 @@
     });
     const visibleIds = new Set(items.map(c => c.id));
     markers.forEach((marker, id) => {
-      if (visibleIds.has(id)) marker.addTo(map); else marker.remove();
+      marker.getElement().style.display = visibleIds.has(id) ? "" : "none";
     });
   }
 
@@ -83,14 +87,21 @@
     selectedId = id;
     renderPanel(city);
     renderList();
-    if (fly) map.flyTo([city.lat, city.lng], Math.max(map.getZoom(), 4), { duration: 0.9 });
+    if (fly) map.flyTo({ center: [city.lng, city.lat], zoom: Math.max(map.getZoom(), 4), duration: 900 });
     history.replaceState(null, "", "#" + id);
   }
 
   cities.forEach(city => {
-    const marker = L.marker([city.lat, city.lng], { icon: pin, title: city.name })
-      .bindTooltip(city.name + " · " + city.en, { direction: "top", offset: [0, -10] })
-      .on("click", () => selectCity(city.id, false));
+    const el = document.createElement("div");
+    el.className = "city-pin";
+    el.title = city.name + " · " + city.en;
+    el.addEventListener("click", () => selectCity(city.id, false));
+    const marker = new maplibregl.Marker({ element: el })
+      .setLngLat([city.lng, city.lat])
+      .setPopup(new maplibregl.Popup({ offset: 14, closeButton: false }).setText(city.name + " · " + city.en))
+      .addTo(map);
+    el.addEventListener("mouseenter", () => marker.togglePopup());
+    el.addEventListener("mouseleave", () => marker.togglePopup());
     markers.set(city.id, marker);
   });
 
