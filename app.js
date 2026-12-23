@@ -25,6 +25,9 @@
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   map.addControl(new maplibregl.FullscreenControl(), "bottom-right");
+  map.on("load", () => map.resize());
+  window.addEventListener("resize", () => map.resize());
+  if (window.ResizeObserver) new ResizeObserver(() => map.resize()).observe(document.getElementById("map"));
 
   const markers = new Map();
 
