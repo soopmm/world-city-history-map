@@ -17,7 +17,7 @@
   // OpenFreeMap 矢量底图：免费、免 API Key。样式可换 liberty / bright / positron / dark。
   const map = new maplibregl.Map({
     container: "map",
-    style: "https://tiles.openfreemap.org/styles/dark",
+    style: "https://tiles.openfreemap.org/styles/liberty",
     center: [10, 22],
     zoom: 1.6,
     minZoom: 1.2,

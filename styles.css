@@ -53,7 +53,7 @@ body {
 .map-wrap { position: relative; min-height: 640px; }
 #map {
   position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
-  border: 1px solid var(--line); background: #10182e;
+  border: 1px solid var(--line); background: #aad3df;
 }
 .panel {
   position: absolute; right: 16px; top: 16px; width: min(430px, calc(100% - 32px));
@@ -81,8 +81,8 @@ footer { padding: 0 clamp(16px, 3vw, 36px) 22px; color: var(--muted); font-size:
 .maplibregl-popup-tip { border-top-color: var(--panel) !important; }
 .city-marker { position: relative; width: 18px; height: 18px; cursor: pointer; }
 .city-pin {
-  display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
-  border: 3px solid #fff3cf; box-shadow: 0 0 0 6px rgba(244,201,93,.25), 0 6px 18px rgba(0,0,0,.5);
+  display: block; width: 18px; height: 18px; border-radius: 50%; background: #e4572e;
+  border: 3px solid #ffffff; box-shadow: 0 0 0 6px rgba(244,201,93,.25), 0 6px 18px rgba(0,0,0,.5);
 }
 .city-label {
   position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
