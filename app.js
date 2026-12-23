@@ -4,6 +4,7 @@
   let activeRegion = "全部";
   let query = "";
   let selectedId = null;
+  let activeTab = "attractions"; // 属性页默认显示热门景点
 
   const stats = document.getElementById("stats");
   const filters = document.getElementById("filters");
@@ -70,21 +71,36 @@
         '<p class="summary">从北京到布宜诺斯艾利斯，每座主要城市都有一条自己的时间线。点击地图上的金色圆点，或左侧列表，即可查看它的历史沿革。</p>';
       return;
     }
+    const attractions = (window.ATTRACTIONS || {})[city.id] || [];
+    const tabBody = activeTab === "history"
+      ? '<ol class="timeline">' +
+        city.timeline.map(([when, what]) => "<li><time>" + esc(when) + "</time><p>" + esc(what) + "</p></li>").join("") +
+        "</ol>"
+      : '<ol class="attractions">' +
+        attractions.map(([name, desc], i) =>
+          '<li><span class="rank">' + (i + 1) + '</span><div><strong>' + esc(name) + "</strong><p>" + esc(desc) + "</p></div></li>"
+        ).join("") +
+        "</ol>";
     panel.innerHTML =
       '<div class="eyebrow">' + esc(city.region) + " · " + esc(city.country) + "</div>" +
       "<h2>" + esc(city.name) + '</h2><div class="en">' + esc(city.en) + "</div>" +
       '<p class="summary">' + esc(city.summary) + "</p>" +
       '<div class="meta"><div><b>起源 / 建城</b>' + esc(city.founded) + "</div>" +
       "<div><b>坐标</b>" + city.lat.toFixed(2) + "°, " + city.lng.toFixed(2) + "°</div></div>" +
-      "<h3>历史沿革</h3><ol class=\"timeline\">" +
-      city.timeline.map(([when, what]) => "<li><time>" + esc(when) + "</time><p>" + esc(what) + "</p></li>").join("") +
-      "</ol>";
+      '<div class="tabs" role="tablist">' +
+      '<button type="button" role="tab" data-tab="attractions" class="' + (activeTab === "attractions" ? "active" : "") + '">热门景点</button>' +
+      '<button type="button" role="tab" data-tab="history" class="' + (activeTab === "history" ? "active" : "") + '">历史沿革</button>' +
+      "</div>" + tabBody;
+    panel.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; renderPanel(city); });
+    });
   }
 
   function selectCity(id, fly) {
     const city = cities.find(c => c.id === id);
     if (!city) return;
     selectedId = id;
+    activeTab = "attractions";
     markers.forEach((marker, markerId) => {
       const el = marker.getElement();
       el.classList.remove("selected");
