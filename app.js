@@ -29,7 +29,6 @@
   window.addEventListener("resize", () => map.resize());
   if (window.ResizeObserver) new ResizeObserver(() => map.resize()).observe(document.getElementById("map"));
 
-  const markers = new Map();
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -62,10 +61,9 @@
     list.querySelectorAll(".city-card").forEach(card => {
       card.addEventListener("click", () => selectCity(card.dataset.id, true));
     });
-    const visibleIds = new Set(items.map(c => c.id));
-    markers.forEach((marker, id) => {
-      marker.getElement().style.display = visibleIds.has(id) ? "" : "none";
-    });
+    if (layersReady && map.getLayer("cities-circle")) {
+      map.setFilter("cities-circle", ["in", ["get", "id"], ["literal", items.map(c => c.id)]]);
+    }
   }
 
   function renderPanel(city) {
@@ -104,11 +102,7 @@
     if (!city) return;
     selectedId = id;
     activeTab = "attractions";
-    markers.forEach((marker, markerId) => {
-      const el = marker.getElement();
-      el.classList.remove("selected");
-      if (markerId === id) { void el.offsetWidth; el.classList.add("selected"); }
-    });
+    refreshSelected();
     renderPanel(city);
     renderList();
     if (fly) {
@@ -119,17 +113,54 @@
     history.replaceState(null, "", "#" + id);
   }
 
-  cities.forEach(city => {
-    const el = document.createElement("div");
-    el.className = "city-marker";
-    el.title = city.name + " · " + city.en;
-    el.innerHTML = '<span class="city-label">' + esc(city.name) + '</span><span class="city-pin"></span>';
-    el.addEventListener("click", () => selectCity(city.id, false));
-    const marker = new maplibregl.Marker({ element: el })
-      .setLngLat([city.lng, city.lat])
-      .addTo(map);
-    markers.set(city.id, marker);
-  });
+  // 城市点位用 GeoJSON 图层渲染（与底图同一投影），避免 HTML 标记错位
+  let layersReady = false;
+  function selectedData() {
+    const c = cities.find(x => x.id === selectedId);
+    return { type: "FeatureCollection", features: c ? [{
+      type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] },
+      properties: { id: c.id, name: c.name } }] : [] };
+  }
+  function refreshSelected() {
+    if (!layersReady) return;
+    const sel = map.getSource("selected"); if (sel) sel.setData(selectedData());
+  }
+  function addCityLayers() {
+    if (layersReady) return; layersReady = true;
+    map.addSource("cities", { type: "geojson", data: { type: "FeatureCollection",
+      features: cities.map(c => ({ type: "Feature",
+        geometry: { type: "Point", coordinates: [c.lng, c.lat] },
+        properties: { id: c.id, name: c.name } })) } });
+    map.addLayer({ id: "cities-circle", type: "circle", source: "cities", paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 6, 5, 9],
+      "circle-color": "#e4572e", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
+    map.addSource("selected", { type: "geojson", data: selectedData() });
+    map.addLayer({ id: "selected-halo", type: "circle", source: "selected", paint: {
+      "circle-radius": 18, "circle-color": "#f4c95d", "circle-opacity": 0.45,
+      "circle-stroke-color": "#f4c95d", "circle-stroke-width": 2 } });
+    map.addLayer({ id: "selected-label", type: "symbol", source: "selected", layout: {
+      "text-field": ["get", "name"], "text-size": 16,
+      "text-font": ["Noto Sans Bold", "Noto Sans Regular"],
+      "text-offset": [0, -1.6], "text-anchor": "bottom", "text-allow-overlap": true },
+      paint: { "text-color": "#f4c95d", "text-halo-color": "rgba(13,18,36,0.95)", "text-halo-width": 2 } });
+    map.on("click", "cities-circle", e => {
+      if (e.features && e.features[0]) selectCity(e.features[0].properties.id, false);
+    });
+    map.on("mouseenter", "cities-circle", () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", "cities-circle", () => map.getCanvas().style.cursor = "");
+    let phase = 0;
+    (function pulse() {
+      phase += 0.08;
+      if (map.getLayer("selected-halo")) {
+        map.setPaintProperty("selected-halo", "circle-radius", 15 + Math.sin(phase) * 6);
+        map.setPaintProperty("selected-halo", "circle-opacity", 0.35 + Math.abs(Math.sin(phase)) * 0.35);
+        map.setPaintProperty("selected-label", "text-opacity", 0.55 + Math.abs(Math.sin(phase)) * 0.45);
+      }
+      requestAnimationFrame(pulse);
+    })();
+    renderList();
+  }
+  if (map.loaded()) addCityLayers(); else map.on("load", addCityLayers);
 
   function render() { renderFilters(); renderList(); }
   search.addEventListener("input", () => { query = search.value; renderList(); });
