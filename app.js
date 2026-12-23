@@ -108,7 +108,11 @@
     });
     renderPanel(city);
     renderList();
-    if (fly) map.flyTo({ center: [city.lng, city.lat], zoom: Math.max(map.getZoom(), 4), duration: 900 });
+    if (fly) {
+      // 把城市放到未被属性面板遮挡区域的中心，避免看起来偏位
+      const offset = window.innerWidth > 900 ? [-230, 0] : [0, -140];
+      map.flyTo({ center: [city.lng, city.lat], zoom: Math.max(map.getZoom(), 5), offset, duration: 900 });
+    }
     history.replaceState(null, "", "#" + id);
   }
 
