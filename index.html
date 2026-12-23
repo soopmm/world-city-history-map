@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>世界城市历史地图 · World City History Map</title>
+  <meta name="description" content="点击世界主要城市，查看它的历史沿革。" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>世界城市历史地图</h1>
+      <p>点击地图上的城市，或从左侧列表选择，查看它的历史沿革。</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <label class="search">
+        <span>搜索城市 / 国家</span>
+        <input id="search" type="search" placeholder="例如：东京、巴黎、Egypt…" autocomplete="off" />
+      </label>
+      <div class="filters" id="filters" aria-label="按地区筛选"></div>
+      <div class="city-list" id="cityList"></div>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map" aria-label="世界地图"></div>
+      <article class="panel" id="panel" aria-live="polite"></article>
+    </section>
+  </main>
+
+  <footer>
+    地图底图 © OpenStreetMap contributors © CARTO · 城市历史为简要沿革，欢迎通过 Pull Request 补充与校订。
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data/cities.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

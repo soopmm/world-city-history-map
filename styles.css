@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #121a30;
+  --panel-2: #18233f;
+  --text: #f2f4ff;
+  --muted: #aab4d4;
+  --line: rgba(255,255,255,.12);
+  --accent: #f4c95d;
+  --accent-2: #6ee7c8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: ui-sans-system, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: radial-gradient(1200px 600px at 80% -10%, #24356b 0, transparent 60%), var(--bg);
+  color: var(--text);
+}
+.topbar {
+  display: flex; justify-content: space-between; gap: 24px; align-items: end;
+  padding: 22px clamp(16px, 3vw, 36px) 14px;
+}
+.topbar h1 { margin: 0; font-size: clamp(26px, 4vw, 44px); letter-spacing: .02em; }
+.topbar p { margin: 6px 0 0; color: var(--muted); }
+.stats { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.layout {
+  display: grid; grid-template-columns: 340px 1fr; gap: 16px;
+  padding: 0 clamp(16px, 3vw, 36px) 16px;
+  min-height: calc(100vh - 150px);
+}
+.sidebar, .panel {
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 1px solid var(--line); border-radius: 18px;
+}
+.sidebar { padding: 16px; overflow: auto; max-height: calc(100vh - 150px); }
+.search span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.search input {
+  width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: #0d1428; color: var(--text); outline: none;
+}
+.search input:focus { border-color: var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.filters button, .city-card {
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+  border-radius: 999px; padding: 7px 11px; cursor: pointer;
+}
+.filters button.active { background: var(--accent); color: #201600; border-color: var(--accent); font-weight: 800; }
+.city-list { display: grid; gap: 9px; }
+.city-card { border-radius: 14px; text-align: left; padding: 12px; width: 100%; }
+.city-card:hover, .city-card.active { border-color: var(--accent); }
+.city-card strong { display: block; font-size: 16px; }
+.city-card small { color: var(--muted); }
+.map-wrap { position: relative; min-height: 640px; }
+#map {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--line); background: #10182e;
+}
+.panel {
+  position: absolute; right: 16px; top: 16px; width: min(430px, calc(100% - 32px));
+  max-height: calc(100% - 32px); overflow: auto; padding: 20px; z-index: 500;
+  box-shadow: 0 24px 70px rgba(0,0,0,.45); backdrop-filter: blur(10px);
+}
+.panel .eyebrow { color: var(--accent-2); font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+.panel h2 { margin: 4px 0 2px; font-size: 32px; }
+.panel .en { color: var(--muted); margin-bottom: 12px; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.meta div { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.meta b { display: block; color: var(--accent); font-size: 13px; margin-bottom: 3px; }
+.timeline { list-style: none; padding: 0; margin: 16px 0 0; }
+.timeline li { position: relative; padding: 0 0 16px 22px; border-left: 1px solid var(--line); margin-left: 5px; }
+.timeline li::before {
+  content: ""; position: absolute; left: -6px; top: 4px; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--accent);
+}
+.timeline time { color: var(--accent); font-weight: 800; }
+.timeline p { margin: 3px 0 0; color: #dde4ff; line-height: 1.65; }
+.summary { line-height: 1.75; color: #e8ecff; }
+footer { padding: 0 clamp(16px, 3vw, 36px) 22px; color: var(--muted); font-size: 13px; }
+.leaflet-container { font: inherit; }
+.city-pin {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+  border: 3px solid #fff3cf; box-shadow: 0 0 0 6px rgba(244,201,93,.25), 0 6px 18px rgba(0,0,0,.5);
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { max-height: none; order: 2; }
+  .map-wrap { min-height: 78vh; order: 1; }
+  .panel { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 52%; }
+  .topbar { align-items: start; flex-direction: column; }
+}
