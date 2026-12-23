@@ -85,6 +85,11 @@
     const city = cities.find(c => c.id === id);
     if (!city) return;
     selectedId = id;
+    markers.forEach((marker, markerId) => {
+      const el = marker.getElement();
+      el.classList.remove("selected");
+      if (markerId === id) { void el.offsetWidth; el.classList.add("selected"); }
+    });
     renderPanel(city);
     renderList();
     if (fly) map.flyTo({ center: [city.lng, city.lat], zoom: Math.max(map.getZoom(), 4), duration: 900 });
@@ -93,15 +98,13 @@
 
   cities.forEach(city => {
     const el = document.createElement("div");
-    el.className = "city-pin";
+    el.className = "city-marker";
     el.title = city.name + " · " + city.en;
+    el.innerHTML = '<span class="city-label">' + esc(city.name) + '</span><span class="city-pin"></span>';
     el.addEventListener("click", () => selectCity(city.id, false));
     const marker = new maplibregl.Marker({ element: el })
       .setLngLat([city.lng, city.lat])
-      .setPopup(new maplibregl.Popup({ offset: 14, closeButton: false }).setText(city.name + " · " + city.en))
       .addTo(map);
-    el.addEventListener("mouseenter", () => marker.togglePopup());
-    el.addEventListener("mouseleave", () => marker.togglePopup());
     markers.set(city.id, marker);
   });
 
